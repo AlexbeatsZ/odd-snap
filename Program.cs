@@ -21,15 +21,18 @@ internal sealed class LongSnapApplicationContext : ApplicationContext
     private readonly HotkeyMessageWindow _hotkeyWindow;
     private readonly LongCaptureService _captureService;
     private readonly NotifyIcon _trayIcon;
+    private readonly Icon _applicationIcon;
 
     public LongSnapApplicationContext()
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add("Exit", null, (_, _) => ExitThread());
 
+        _applicationIcon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!)
+            ?? (Icon)SystemIcons.Application.Clone();
         _trayIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _applicationIcon,
             Text = "LongSnapLite",
             ContextMenuStrip = menu,
             Visible = true
@@ -51,6 +54,7 @@ internal sealed class LongSnapApplicationContext : ApplicationContext
         _captureService.Dispose();
         _trayIcon.Visible = false;
         _trayIcon.Dispose();
+        _applicationIcon.Dispose();
         _hotkeyWindow.HotkeyPressed -= OnHotkeyPressed;
         _hotkeyWindow.Dispose();
         base.ExitThreadCore();

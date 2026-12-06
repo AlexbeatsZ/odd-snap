@@ -5,11 +5,11 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 
 # Current State
 
-- Repository `AlexbeatsZ/odd-snap`, branch `main`. Published preview `longsnaplite-v0.2.0` rewrites the stitcher
-  as a shared C core and adds a native AppKit/ScreenCaptureKit macOS host.
+- Repository `AlexbeatsZ/odd-snap`, branch `main`. Published preview `longsnaplite-v0.2.1` (Pixel 2026 pink gradient icon; 0.2.0 rewrote the stitcher
+  as a shared C core and added a native AppKit/ScreenCaptureKit macOS host).
 - OMEN source: `C:\Users\Meta\source\repos\long-snap-lite`; Mac source:
   `/Users/meta/Developer/long-snap-lite`. These are the sole working checkouts on each host.
-- OMEN 0.2.0 is installed and running in interactive session 1 at
+- OMEN 0.2.1 is installed and running in interactive session 1 at
   `C:\Users\Meta\AppData\Local\Programs\LongSnapLite\LongSnapLite.exe`, with its existing
   Startup shortcut. Native capture fixture passed; physical hotkey acceptance remains pending.
 - Mac build: universal arm64/x86_64, macOS 14+, bundle `com.alexbeats.longsnaplite`, signed with
@@ -23,11 +23,11 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 
 # Active Work
 
-- Complete Mac Screen Recording authorization and native user acceptance; then promote the
-  preview release if those checks pass. Both platform ZIP assets are uploaded.
-- User approved both installations on 2026-12-06. Mac installed at
-  `/Users/meta/Applications/LongSnapLite.app` and running; OMEN upgraded and running.
-- Mac still needs the user's Screen Recording grant and actual capture/physical-hotkey/drag
+- Mac Screen Recording granted on 2026-12-06 (LongSnapLite enabled in System Settings).
+  0.2.1 installed at `/Users/meta/Applications/LongSnapLite.app` and running; OMEN 0.2.1 running.
+- Remaining: native user acceptance (real capture/physical hotkey/drag), then promote the
+  preview release. Both platform ZIP assets are uploaded.
+- Mac still needs actual capture/physical-hotkey/drag
   acceptance. Do not claim ScreenCaptureKit or Finder drag passed from visual/unit fixtures.
 - Desktop thumbnail uses public AppKit file drag and opens the system viewer; it does not
   reproduce Apple's private in-place Markup controller. The Desktop file remains after a drag.

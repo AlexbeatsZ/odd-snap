@@ -5,7 +5,7 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 
 # Current State
 
-- Repository `AlexbeatsZ/odd-snap`, branch `main`. Release candidate `0.2.0` rewrites the stitcher
+- Repository `AlexbeatsZ/odd-snap`, branch `main`. Published preview `longsnaplite-v0.2.0` rewrites the stitcher
   as a shared C core and adds a native AppKit/ScreenCaptureKit macOS host.
 - OMEN source: `C:\Users\Meta\source\repos\long-snap-lite`; Mac source:
   `/Users/meta/Developer/long-snap-lite`. These are the sole working checkouts on each host.
@@ -23,7 +23,8 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 
 # Active Work
 
-- Finish release publication and Mac native user acceptance.
+- Complete Mac Screen Recording authorization and native user acceptance; then promote the
+  preview release if those checks pass. Both platform ZIP assets are uploaded.
 - User approved both installations on 2026-12-06. Mac installed at
   `/Users/meta/Applications/LongSnapLite.app` and running; OMEN upgraded and running.
 - Mac still needs the user's Screen Recording grant and actual capture/physical-hotkey/drag

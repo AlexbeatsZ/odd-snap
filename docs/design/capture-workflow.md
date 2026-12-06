@@ -21,16 +21,34 @@ No OCR, editor, automatic scrolling, history, settings dashboard, upload, or acc
 
 ## Native capture surfaces
 
-Windows retains a lightweight WinForms host. Selection uses one frozen desktop image, dimming
-outside the selected rectangle, a solid light border and native system-font dimensions. The
-capture guide is nonactivating and click-through, and all its pixels stay outside the source.
-There is no dashed marching-ant border or confirm/cancel toolbar.
+User requirement (2026-12-06): selection must look like the system tool, not a custom design.
+Values below were measured from real system captures (Mac Retina 2x, OMEN 200%), not guessed.
 
-macOS uses AppKit panels, the system crosshair cursor, a translucent outside mask, light hairline
-selection edges and small corner grips, system-font dimensions, and Space-drag selection movement.
-A selection is constrained to one display to keep Retina scaling correct. All displays can initiate
-a capture, including those at negative desktop coordinates. ScreenCaptureKit excludes this app.
-A guide never takes focus from the app the user is scrolling.
+macOS reproduces Command-Shift-4 area selection:
+- Nothing is dimmed before or during selection (a 0.4% black wash only keeps the panel hit-testable).
+- Cursor is the system's own screenshot crosshair, loaded at runtime from
+  `HIServices.framework/.../cursors/screenshotselection/cursor.pdf` with the hotspot from its
+  `info.plist` (15,15); fallback `NSCursor.crosshair`. Do not copy the system file into the repo.
+  MediaCrush/Coco-Storage (open source) loads the same file the same way.
+- Before dragging, a two-line label shows global point coordinates (top-left origin); while
+  dragging it shows width/height in points. Label: 8pt system digits, black fill over a light
+  (0.72 white) outline, top-left at hotspot +8pt right / +3.5pt down, 9.5pt line pitch; flips at
+  screen edges.
+- Drag fills the area with sRGB gray 0.65 at 27% alpha (measured 0xE0 over white, 0x2D over
+  black) and a 1pt solid white edge just outside the area. No grips, dark outline or badge.
+- Space moves the selection, Option resizes around the start point, Esc dismisses; release
+  starts the capture immediately. Selection is constrained to one display for Retina scaling.
+  The app activates during selection so the cursor applies, then reactivates the previous app.
+- While scrolling, the guide keeps the 1pt white edge plus a faint outer dark hairline so it
+  remains visible on white pages. ScreenCaptureKit excludes this app; the guide never takes focus.
+
+Windows follows the Windows 11 Snipping Tool rectangle mode, except the user asked not to dim:
+- One frozen desktop image is shown undimmed; cursor is the system cross (`Cursors.Cross`).
+- The area is marked only by a white dashed edge: 1 DIP thick, dash 4 DIP / gap 3 DIP
+  (8/6 px at 200%), on the pixels adjacent to the selection; gaps show the content beneath.
+- No size label, toolbar or confirm buttons. The capture guide is nonactivating, click-through
+  and stays outside the source pixels.
+- Snipping Tool itself dims in linear light (about x0.18); not reproduced by user decision.
 
 ## Streaming core and ownership
 

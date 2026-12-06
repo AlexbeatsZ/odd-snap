@@ -5,11 +5,12 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 
 # Current State
 
-- Repository `AlexbeatsZ/odd-snap`, branch `main`. Published preview `longsnaplite-v0.2.1` (Pixel 2026 pink gradient icon; 0.2.0 rewrote the stitcher
+- Repository `AlexbeatsZ/odd-snap`, branch `main`. Published preview `longsnaplite-v0.2.2` (system-style selection: Mac Command-Shift-4, Win Snipping
+  dashed edge without dim; Pixel 2026 pink gradient icon; 0.2.0 rewrote the stitcher
   as a shared C core and added a native AppKit/ScreenCaptureKit macOS host).
 - OMEN source: `C:\Users\Meta\source\repos\long-snap-lite`; Mac source:
   `/Users/meta/Developer/long-snap-lite`. These are the sole working checkouts on each host.
-- OMEN 0.2.1 is installed and running in interactive session 1 at
+- OMEN 0.2.2 is installed and running in interactive session 1 at
   `C:\Users\Meta\AppData\Local\Programs\LongSnapLite\LongSnapLite.exe`, with its existing
   Startup shortcut. Native capture fixture passed; physical hotkey acceptance remains pending.
 - Mac build: universal arm64/x86_64, macOS 14+, bundle `com.alexbeats.longsnaplite`, signed with
@@ -24,7 +25,7 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
 # Active Work
 
 - Mac Screen Recording granted on 2026-12-06 (LongSnapLite enabled in System Settings).
-  0.2.1 installed at `/Users/meta/Applications/LongSnapLite.app` and running; OMEN 0.2.1 running.
+  0.2.2 installed at `/Users/meta/Applications/LongSnapLite.app` and running; OMEN 0.2.2 running.
 - Remaining: native user acceptance (real capture/physical hotkey/drag), then promote the
   preview release. Both platform ZIP assets are uploaded.
 - Mac still needs actual capture/physical-hotkey/drag
@@ -47,6 +48,10 @@ manually scroll, press Esc to finish, and output lossless PNG without an editor/
   not proof of real capture. Close test app instances before rebuilding/signing the app bundle.
 
 # Durable Lessons
+
+- "System style" means measured system values: probe `screencapture -i -s` / Snipping Tool with
+  synthetic input and sample pixels (see capture-workflow.md). Use system resources at runtime
+  (Mac screenshot cursor PDF, Windows `Cursors.Cross`) instead of drawing look-alikes.
 
 - The old installed assembly reports 1.0.0 even though the historical release is 0.1.2; use
   actual release tags/source rather than assembly metadata to infer the project release.

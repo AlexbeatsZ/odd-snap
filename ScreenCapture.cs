@@ -3,53 +3,40 @@ using System.Runtime.InteropServices;
 
 namespace LongSnapLite;
 
-internal static class ScreenCapture
+// Owned by the capture worker. The bitmap and desktop DC are reused for the entire session.
+internal sealed class ScreenCapture : IDisposable
 {
-    public static Bitmap CaptureRectangle(Rectangle rect)
+    private readonly Rectangle _rectangle;
+    private readonly Bitmap _bitmap;
+    private readonly Graphics _graphics;
+    private readonly IntPtr _desktop;
+    public ScreenCapture(Rectangle rectangle)
     {
-        return CaptureWindowExclusion.RunWithoutIntersectingWindows(rect, () => CaptureRectangleCore(rect));
+        _rectangle = rectangle;
+        _bitmap = new Bitmap(rectangle.Width, rectangle.Height, PixelFormat.Format32bppRgb);
+        _graphics = Graphics.FromImage(_bitmap);
+        _desktop = NativeMethods.GetDC(IntPtr.Zero);
+        if (_desktop == IntPtr.Zero) { _graphics.Dispose(); _bitmap.Dispose(); throw new InvalidOperationException("The desktop is unavailable."); }
     }
-
-    private static Bitmap CaptureRectangleCore(Rectangle rect)
+    public Bitmap Capture()
     {
-        if (rect.Width <= 0 || rect.Height <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(rect), "Capture rectangle must be non-empty.");
-        }
-
-        var bitmap = new Bitmap(rect.Width, rect.Height, PixelFormat.Format32bppArgb);
-        using var graphics = Graphics.FromImage(bitmap);
-        var hdcDest = graphics.GetHdc();
-        var hdcSrc = NativeMethods.GetDC(IntPtr.Zero);
-
+        var destination = _graphics.GetHdc();
         try
         {
-            const int srccopy = 0x00CC0020;
-            const int captureblt = 0x40000000;
-            if (!NativeMethods.BitBlt(hdcDest, 0, 0, rect.Width, rect.Height, hdcSrc, rect.X, rect.Y, srccopy | captureblt))
-            {
-                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "BitBlt capture failed.");
-            }
+            if (!NativeMethods.BitBlt(destination, 0, 0, _rectangle.Width, _rectangle.Height,
+                _desktop, _rectangle.X, _rectangle.Y, 0x00CC0020 | 0x40000000))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Screen capture failed.");
         }
-        finally
-        {
-            NativeMethods.ReleaseDC(IntPtr.Zero, hdcSrc);
-            graphics.ReleaseHdc(hdcDest);
-        }
-
-        return bitmap;
+        finally { _graphics.ReleaseHdc(destination); }
+        return _bitmap;
     }
+    public void Dispose() { NativeMethods.ReleaseDC(IntPtr.Zero, _desktop); _graphics.Dispose(); _bitmap.Dispose(); }
 }
-
 internal static partial class NativeMethods
 {
-    [DllImport("user32.dll")]
-    internal static extern IntPtr GetDC(IntPtr hWnd);
-
-    [DllImport("user32.dll")]
-    internal static extern int ReleaseDC(IntPtr hWnd, IntPtr hdc);
-
+    [DllImport("user32.dll")] internal static extern IntPtr GetDC(IntPtr window);
+    [DllImport("user32.dll")] internal static extern int ReleaseDC(IntPtr window, IntPtr dc);
     [DllImport("gdi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    internal static extern bool BitBlt(IntPtr hdcDest, int xDest, int yDest, int width, int height, IntPtr hdcSrc, int xSrc, int ySrc, int rop);
+    internal static extern bool BitBlt(IntPtr destination, int x, int y, int width, int height, IntPtr source, int sourceX, int sourceY, int operation);
 }

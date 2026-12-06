@@ -6,6 +6,7 @@ internal sealed class SelectionOverlayForm : Form
     private Point _currentScreenPoint;
     private bool _dragging;
     private Rectangle _lastSelectionRectangle;
+    private readonly Bitmap _desktop;
 
     public Rectangle? SelectedRectangle { get; private set; }
 
@@ -18,7 +19,11 @@ internal sealed class SelectionOverlayForm : Form
         StartPosition = FormStartPosition.Manual;
         TopMost = true;
         BackColor = Color.Black;
-        Opacity = 0.25;
+        // Freeze the desktop once, then paint the dimming only outside the selection.
+        _desktop = new Bitmap(Bounds.Width, Bounds.Height);
+        using (var graphics = Graphics.FromImage(_desktop))
+            graphics.CopyFromScreen(Bounds.Location, Point.Empty, Bounds.Size);
+        Opacity = 1;
         DoubleBuffered = true;
         Cursor = Cursors.Cross;
         KeyPreview = true;
@@ -64,12 +69,10 @@ internal sealed class SelectionOverlayForm : Form
             return;
         }
 
-        var oldRect = ToLocalInflated(_lastSelectionRectangle);
         _currentScreenPoint = Cursor.Position;
         _lastSelectionRectangle = Normalize(_startScreenPoint, _currentScreenPoint);
 
-        var newRect = ToLocalInflated(_lastSelectionRectangle);
-        Invalidate(Rectangle.Union(oldRect, newRect));
+        Invalidate();
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -101,14 +104,28 @@ internal sealed class SelectionOverlayForm : Form
     {
         base.OnPaint(e);
 
-        if (!_dragging)
-        {
-            return;
-        }
-
-        var rect = Normalize(_startScreenPoint, _currentScreenPoint);
+        e.Graphics.DrawImageUnscaled(_desktop, 0, 0);
+        var rect = _dragging ? Normalize(_startScreenPoint, _currentScreenPoint) : Rectangle.Empty;
         rect.Offset(-Bounds.X, -Bounds.Y);
+        using var mask = new Region(ClientRectangle);
+        if (_dragging) mask.Exclude(rect);
+        using var shade = new SolidBrush(Color.FromArgb(90, 0, 0, 0));
+        e.Graphics.FillRegion(shade, mask);
+        if (!_dragging) return;
         GuidePainter.DrawOutsideGuide(e.Graphics, rect);
+        var label = $"{rect.Width} × {rect.Height}";
+        var size = TextRenderer.MeasureText(label, SystemFonts.MessageBoxFont);
+        var badge = new Rectangle(Math.Clamp(rect.Left, 0, Math.Max(0, Width - size.Width - 16)),
+            Math.Clamp(rect.Bottom + 12, 0, Math.Max(0, Height - size.Height - 12)), size.Width + 12, size.Height + 8);
+        e.Graphics.FillRectangle(Brushes.White, badge);
+        TextRenderer.DrawText(e.Graphics, label, SystemFonts.MessageBoxFont, badge, Color.FromArgb(30,30,30),
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _desktop.Dispose();
+        base.Dispose(disposing);
     }
 
     private static Rectangle Normalize(Point a, Point b)

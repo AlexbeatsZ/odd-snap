@@ -42,6 +42,7 @@ internal sealed class GuideOverlayForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        CaptureWindowExclusion.Apply(this);
         NativeMethods.SetWindowPos(
             Handle,
             NativeMethods.HWND_TOPMOST,

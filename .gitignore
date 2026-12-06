@@ -11,3 +11,6 @@ release-assets*/
 *.suo
 *.rsuser
 .vs/
+native/bin/
+*.dSYM/
+.DS_Store

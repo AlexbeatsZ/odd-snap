@@ -7,6 +7,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        using var instance = new Mutex(true, "Local\\LongSnapLite", out var firstInstance);
+        if (!firstInstance) return;
         NativeMethods.SetProcessDpiAwarenessContext(NativeMethods.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         Application.EnableVisualStyles();
@@ -26,7 +28,7 @@ internal sealed class LongSnapApplicationContext : ApplicationContext
     public LongSnapApplicationContext()
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Exit", null, (_, _) => ExitThread());
+        menu.Items.Add("Exit", null, OnExitRequested);
 
         _applicationIcon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!)
             ?? (Icon)SystemIcons.Application.Clone();
@@ -42,6 +44,12 @@ internal sealed class LongSnapApplicationContext : ApplicationContext
         _hotkeyWindow = new HotkeyMessageWindow();
         _hotkeyWindow.HotkeyPressed += OnHotkeyPressed;
         _hotkeyWindow.Register();
+    }
+
+    private async void OnExitRequested(object? sender, EventArgs e)
+    {
+        await _captureService.FinishBeforeExitAsync();
+        ExitThread();
     }
 
     private async void OnHotkeyPressed(object? sender, EventArgs e)
